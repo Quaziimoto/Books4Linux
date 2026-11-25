@@ -1,0 +1,14 @@
+[package]
+name = "b4l-pdf"
+description = "PDF backends for Books4Linux (pdfium)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+b4l-core.workspace = true
+log.workspace = true
+sha2 = "0.10"
+# Binds libpdfium.so at runtime (no build-time C dependency). Get binaries
+# from https://github.com/bblanchon/pdfium-binaries or bundle in the Flatpak.
+pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_latest", "thread_safe"] }

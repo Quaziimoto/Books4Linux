@@ -1,0 +1,20 @@
+[package]
+name = "b4l-app"
+description = "Books4Linux GTK4/libadwaita application"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "books4linux"
+path = "src/main.rs"
+
+[dependencies]
+b4l-core.workspace = true
+b4l-pdf.workspace = true
+b4l-store.workspace = true
+anyhow.workspace = true
+log.workspace = true
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+async-channel = "2"
