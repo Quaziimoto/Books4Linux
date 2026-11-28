@@ -1,5 +1,7 @@
 # Books4Linux
 
+NOTE: Built entirely w/ Claude Opus 5.5
+
 Read PDFs like books: reflowed, restyled text with paged or scroll reading, instead of fixed pages you zoom around.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
