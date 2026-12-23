@@ -122,3 +122,17 @@ fn line_end_compound_kept_when_document_uses_it() {
         vec!["P:It is a well-known fact that the result is well-known and some examples are given."]
     );
 }
+
+#[test]
+fn ligature_does_not_split_a_word() {
+    let mut p = RawPage { index: 0, width: W, height: H, ..Default::default() };
+    put(&mut p, "A clear de", 50.0, 100.0, 10.0);
+    // pdfium expands a ligature into its letters, each with the box of the
+    // whole glyph (0.56 em wide here).
+    for ch in ['f', 'i'] {
+        put(&mut p, &ch.to_string(), 100.0, 100.0, 10.0);
+        p.glyphs.last_mut().unwrap().rect.x1 = 105.6;
+    }
+    put(&mut p, "nition of it.", 105.6, 100.0, 10.0);
+    assert_eq!(texts(&run(&[p])), vec!["P:A clear definition of it."]);
+}

@@ -89,7 +89,7 @@ pub fn build_lines(page: &RawPage) -> Vec<Line> {
     let mut lines = Vec::new();
     let mut cur: Option<Acc> = None;
     let mut pending_space = false;
-    let mut last_x1 = f32::MIN;
+    let mut last = Rect::default();
 
     for g in &page.glyphs {
         if g.ch.is_whitespace() || g.ch.is_control() {
@@ -98,21 +98,25 @@ pub fn build_lines(page: &RawPage) -> Vec<Line> {
         }
         if let Some(acc) = cur.as_mut() {
             let size = acc.max_size.max(g.size).max(1.0);
-            let gap = g.rect.x0 - last_x1;
-            let same_line = acc.rect.v_overlap_ratio(&g.rect) > 0.4 && gap > -0.5 * size && gap < 1.5 * size;
+            let gap = g.rect.x0 - last.x1;
+            // Letters expanded from one ligature glyph all carry its box, so
+            // the second one is not text running backwards.
+            let ligature = g.rect == last;
+            let same_line =
+                ligature || acc.rect.v_overlap_ratio(&g.rect) > 0.4 && gap > -0.5 * size && gap < 1.5 * size;
             if same_line {
                 if pending_space || gap > 0.2 * size {
                     acc.push_space();
                 }
                 acc.push(g);
-                last_x1 = g.rect.x1;
+                last = g.rect;
                 pending_space = false;
                 continue;
             }
             lines.push(cur.take().unwrap().finish());
         }
         cur = Some(Acc::new(g));
-        last_x1 = g.rect.x1;
+        last = g.rect;
         pending_space = false;
     }
     if let Some(acc) = cur {

@@ -16,4 +16,4 @@ pub mod reflow;
 pub mod settings;
 
 /// Bump whenever reflow output changes, so cached documents are rebuilt.
-pub const EXTRACTOR_VERSION: u32 = 1;
+pub const EXTRACTOR_VERSION: u32 = 2;
