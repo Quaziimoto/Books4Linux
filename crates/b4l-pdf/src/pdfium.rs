@@ -53,6 +53,12 @@ fn to_rect(r: PdfRect, page_h: f32) -> Rect {
     Rect::new(r.left().value, page_h - r.top().value, r.right().value, page_h - r.bottom().value)
 }
 
+/// Tesseract's invisible text layer uses the fixed-pitch "GlyphLessFont" for
+/// everything, so its pitch says nothing about the scanned text.
+fn is_monospace(font_name: &str, fixed_pitch: bool) -> bool {
+    !font_name.contains("GlyphLessFont") && (fixed_pitch || font_name.contains("Mono") || font_name.contains("Courier"))
+}
+
 impl PdfBackend for PdfiumBackend {
     fn page_count(&self) -> usize {
         self.doc.pages().len() as usize
@@ -116,7 +122,7 @@ impl PdfBackend for PdfiumBackend {
                 size: c.scaled_font_size().value,
                 bold,
                 italic: c.font_is_italic() || name.contains("Italic") || name.contains("Oblique"),
-                monospace: c.font_is_fixed_pitch() || name.contains("Mono") || name.contains("Courier"),
+                monospace: is_monospace(&name, c.font_is_fixed_pitch()),
             });
         }
         let images = page
@@ -146,5 +152,24 @@ impl PdfBackend for PdfiumBackend {
             out.extend_from_slice(&rgba[row..row + (cw * 4) as usize]);
         }
         Ok(Bitmap { width: cw, height: ch, rgba: out })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ocr_text_layer_is_not_monospace() {
+        assert!(!is_monospace("GlyphLessFont", true));
+        assert!(!is_monospace("ABCDEF+GlyphLessFont", true));
+    }
+
+    #[test]
+    fn code_fonts_are_monospace() {
+        assert!(is_monospace("Inconsolata", true));
+        assert!(is_monospace("DejaVuSansMono", false));
+        assert!(is_monospace("CourierNewPSMT", false));
+        assert!(!is_monospace("Times-Roman", false));
     }
 }
